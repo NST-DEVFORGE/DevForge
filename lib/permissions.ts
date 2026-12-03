@@ -12,6 +12,7 @@ type CapabilityInput = { role: string; councilPosition?: string };
  *   announcements:send  push a notification to all members
  *   projects:manageAny  edit or delete any member's project
  *   journey:review      sign off 10 PR Journey milestones
+ *   tracker:view        see the first-year mentor tracker (blockers, notes, nudges)
  */
 export type Capability =
     | "members:manage"
@@ -19,7 +20,8 @@ export type Capability =
     | "sessions:manage"
     | "announcements:send"
     | "projects:manageAny"
-    | "journey:review";
+    | "journey:review"
+    | "tracker:view";
 
 export const ALL_CAPABILITIES: Capability[] = [
     "members:manage",
@@ -28,6 +30,7 @@ export const ALL_CAPABILITIES: Capability[] = [
     "announcements:send",
     "projects:manageAny",
     "journey:review",
+    "tracker:view",
 ];
 
 /**
@@ -49,7 +52,7 @@ const POSITION_CAPABILITIES: Record<string, Capability[]> = {
 };
 
 /** Baseline for a plain mentor (e.g. an off-roster mentor with no council seat). */
-const MENTOR_CAPABILITIES: Capability[] = ["sessions:manage", "projects:manageAny", "journey:review"];
+const MENTOR_CAPABILITIES: Capability[] = ["sessions:manage", "projects:manageAny", "journey:review", "tracker:view"];
 
 export function capabilitiesFor(member: CapabilityInput): Set<Capability> {
     // The admin role remains the all-powers safety net (the President holds it).

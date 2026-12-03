@@ -8,7 +8,7 @@ describe("capabilitiesFor", () => {
 
     it("gives a mentor exactly the mentor capability set", () => {
         expect(capabilitiesFor({ role: "mentor" })).toEqual(
-            new Set(["sessions:manage", "projects:manageAny", "journey:review"]),
+            new Set(["sessions:manage", "projects:manageAny", "journey:review", "tracker:view"]),
         );
     });
 
@@ -24,6 +24,7 @@ describe("capabilitiesFor", () => {
                 "sessions:manage",
                 "projects:manageAny",
                 "journey:review",
+                "tracker:view",
                 "members:manage",
                 "roles:manage",
             ]),
@@ -55,5 +56,14 @@ describe("can", () => {
                 expect(can(member, capability)).toBe(caps.has(capability));
             }
         }
+    });
+});
+
+describe("tracker:view", () => {
+    it("is held by mentors and admins only", () => {
+        expect(can({ role: "mentor" }, "tracker:view")).toBe(true);
+        expect(can({ role: "admin" }, "tracker:view")).toBe(true);
+        expect(can({ role: "member" }, "tracker:view")).toBe(false);
+        expect(can({ role: "member", councilPosition: "Treasurer" }, "tracker:view")).toBe(false);
     });
 });
