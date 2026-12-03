@@ -26,6 +26,8 @@ interface NavLink {
     elevated?: boolean;
     /** Only for members who can sign off 10 PR Journey milestones. */
     reviewer?: boolean;
+    /** Only for members who can open the first-year tracker (mentors and admins). */
+    tracker?: boolean;
 }
 
 const LINKS: NavLink[] = [
@@ -36,6 +38,7 @@ const LINKS: NavLink[] = [
     { name: "Members", href: "/dashboard/members", icon: <Users size={18} /> },
     { name: "Leaderboard", href: "/dashboard/leaderboard", icon: <Trophy size={18} /> },
     { name: "Sign-offs", href: "/dashboard/journey", icon: <ClipboardCheck size={18} />, reviewer: true },
+    { name: "Tracker", href: "/admin/tracker", icon: <ClipboardCheck size={18} />, tracker: true },
     { name: "Admin", href: "/admin", icon: <ShieldCheck size={18} />, elevated: true },
 ];
 
@@ -47,11 +50,11 @@ const LINKS: NavLink[] = [
  * Desktop shows a pill row; below `lg` it collapses to a hamburger, since seven
  * links scrolling sideways on a phone read as clutter.
  */
-export function DashboardNav({ elevated = false, reviewer = false }: { elevated?: boolean; reviewer?: boolean }) {
+export function DashboardNav({ elevated = false, reviewer = false, tracker = false }: { elevated?: boolean; reviewer?: boolean; tracker?: boolean }) {
     const pathname = usePathname();
     const [open, setOpen] = useState(false);
 
-    const links = LINKS.filter((link) => (!link.elevated || elevated) && (!link.reviewer || reviewer));
+    const links = LINKS.filter((link) => (!link.elevated || elevated) && (!link.reviewer || reviewer) && (!link.tracker || tracker));
 
     const isActive = (href: string) =>
         href === "/dashboard" ? pathname === href : pathname.startsWith(href);

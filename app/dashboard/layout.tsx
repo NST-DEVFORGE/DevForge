@@ -21,7 +21,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
     return (
         <>
-            <DashboardNav elevated={canAccessAdminArea(member)} reviewer={can(member, "journey:review")} />
+            <DashboardNav elevated={canAccessAdminArea(member)} reviewer={can(member, "journey:review")} tracker={can(member, "tracker:view")} />
             {children}
         </>
     );

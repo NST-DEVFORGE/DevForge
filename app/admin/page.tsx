@@ -76,6 +76,19 @@ export default async function AdminPage() {
                     </p>
                 </div>
 
+                {can(me, "tracker:view") && (
+                    <Link
+                        href="/admin/tracker"
+                        className="group flex items-center justify-between gap-4 glass glass-hover rounded-2xl p-5 mb-4"
+                    >
+                        <div>
+                            <h2 className="text-sm font-bold text-white">First-year student tracker</h2>
+                            <p className="text-xs text-neutral-400">Open-source progress, blockers and appreciation for every first-year student.</p>
+                        </div>
+                        <ArrowRight size={18} className="text-neutral-600 group-hover:text-cyan-300 group-hover:translate-x-0.5 transition-all" />
+                    </Link>
+                )}
+
                 {canManageMembers && (
                     <Link
                         href="/admin/offer-letters"
