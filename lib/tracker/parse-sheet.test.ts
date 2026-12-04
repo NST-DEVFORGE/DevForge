@@ -111,3 +111,21 @@ describe("parseSheetExport", () => {
         expect(() => parseSheetExport("## Sheet name: Dashboard\nCohort snapshot: 13 November 2026")).toThrow(/Students/);
     });
 });
+
+describe("percent cells from a raw spreadsheet (fractions, no % sign)", () => {
+    const raw = parseSheetExport(
+        EXPORT.replace("33%,33%,33%,50.0%", "0.3333,0.3333,0.3333,1").replace("40.0%", "0.4"),
+    );
+    const asha = raw.students.find((s) => s.github === "asha-r")!;
+
+    it("reads 1 as 100% and 0.4 as 40%, not 1% and 0.4%", () => {
+        expect(asha.totals.mergeSuccessPct).toBe(100);
+        expect(asha.totals.titleHygienePct).toBe(40);
+    });
+
+    it("still reads text percentages as they are", () => {
+        const text = parseSheetExport(EXPORT).students.find((s) => s.github === "asha-r")!;
+        expect(text.totals.mergeSuccessPct).toBe(50);
+        expect(text.totals.titleHygienePct).toBe(40);
+    });
+});

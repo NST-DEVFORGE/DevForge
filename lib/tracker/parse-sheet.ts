@@ -61,11 +61,19 @@ function count(value: string | undefined): number | null {
     return Number(v);
 }
 
+/**
+ * "100.0%" is already a percentage. A bare number is a spreadsheet's raw
+ * fraction (a cell formatted as %, read without its format): 1 means 100%,
+ * 0.2857 means 28.6%. Without this a fully merged student read as "1%".
+ */
 function percent(value: string | undefined): number | null {
-    const v = (value ?? "").trim().replace("%", "");
+    const raw = (value ?? "").trim();
+    const hasSign = raw.endsWith("%");
+    const v = raw.replace("%", "");
     if (v === "" || !/^\d+(\.\d+)?$/.test(v)) return null;
     const n = Number(v);
-    return n >= 0 && n <= 100 ? n : null;
+    const pct = !hasSign && n <= 1 ? Math.round(n * 1000) / 10 : n;
+    return pct >= 0 && pct <= 100 ? pct : null;
 }
 
 function text(value: string | undefined): string | null {

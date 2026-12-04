@@ -3,6 +3,7 @@
  *
  *   npx tsx scripts/import-tracker-sheet.ts <export.txt>            # dry run, writes nothing
  *   npx tsx scripts/import-tracker-sheet.ts <export.txt> --commit   # writes devforge_first_year_tracker
+ *   ... --commit --keep-synced                             # skips students already synced from GitHub
  *
  * The export holds who is stuck, what maintainers said and suggested nudges for
  * named students. That is mentor-only material, so it goes to Firestore (read
@@ -22,6 +23,8 @@ import { summarize } from "../lib/tracker/summary";
 const args = process.argv.slice(2);
 const file = args.find((a) => !a.startsWith("--"));
 const commit = args.includes("--commit");
+/** Leave students already refreshed from GitHub alone, so a re-import cannot overwrite live data. */
+const keepSynced = args.includes("--keep-synced");
 
 if (!file) {
     console.error("Usage: npx tsx scripts/import-tracker-sheet.ts <export.txt> [--commit]");
@@ -42,9 +45,11 @@ async function main() {
     }
 
     // Imported lazily so a dry run needs no Firebase credentials.
-    const { saveStudent } = await import("../lib/tracker/store");
-    for (const student of result.students) await saveStudent(student);
-    console.log(`Wrote ${result.students.length} documents to devforge_first_year_tracker.`);
+    const { saveStudent, loadStudents } = await import("../lib/tracker/store");
+    const synced = keepSynced ? new Set((await loadStudents()).filter((s) => s.syncedAt).map((s) => s.github.toLowerCase())) : new Set<string>();
+    const toWrite = result.students.filter((s) => !synced.has(s.github.toLowerCase()));
+    for (const student of toWrite) await saveStudent(student);
+    console.log(`Wrote ${toWrite.length} documents to devforge_first_year_tracker${synced.size ? ` (${synced.size} already synced from GitHub were left as they are)` : ""}.`);
 }
 
 main().catch((error) => {

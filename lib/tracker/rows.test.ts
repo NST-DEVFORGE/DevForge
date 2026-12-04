@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterRows, NO_FILTERS, sortRows, toRow, type TrackerRow } from "./rows";
+import { averageConsistency, filterRows, NO_FILTERS, sortRows, toRow, type TrackerRow } from "./rows";
 import { needsAttention, summarize } from "./summary";
 import type { TrackerStudent } from "./types";
 
@@ -40,7 +40,7 @@ describe("needsAttention / summarize", () => {
 });
 
 describe("filterRows / sortRows", () => {
-    const rows: TrackerRow[] = people.map(toRow);
+    const rows: TrackerRow[] = people.map((p) => toRow(p));
 
     it("searches name, handle, repo and PR titles case-insensitively", () => {
         expect(filterRows(rows, { ...NO_FILTERS, query: "STUCK" }).map((r) => r.github)).toEqual(["stuck1"]);
@@ -63,5 +63,27 @@ describe("filterRows / sortRows", () => {
         const copy = [...rows];
         expect(sortRows(rows, "name", "asc").map((r) => r.name)).toEqual(["Ok Person", "Quiet", "Stuck One"]);
         expect(rows).toEqual(copy);
+    });
+});
+
+describe("direction and consistency on rows", () => {
+    it("carries a direction and consistency, and filters by direction", () => {
+        const rows = people.map((p) => toRow(p));
+        expect(rows.every((r) => ["improving", "stable", "declining", "insufficient"].includes(r.direction))).toBe(true);
+        expect(filterRows(rows, { ...NO_FILTERS, direction: "insufficient" }).length).toBe(rows.filter((r) => r.direction === "insufficient").length);
+        expect(filterRows(rows, { ...NO_FILTERS, direction: "declining" }).every((r) => r.direction === "declining")).toBe(true);
+    });
+
+    it("averages only the students that have a score", () => {
+        const base = toRow(people[0]);
+        expect(averageConsistency([])).toBeNull();
+        expect(averageConsistency([{ ...base, consistency: null }])).toBeNull();
+        expect(averageConsistency([{ ...base, consistency: 80 }, { ...base, consistency: 40 }, { ...base, consistency: null }])).toBe(60);
+    });
+
+    it("sorts by consistency with unscored students last when descending", () => {
+        const base = toRow(people[0]);
+        const sorted = sortRows([{ ...base, github: "a", consistency: null }, { ...base, github: "b", consistency: 90 }, { ...base, github: "c", consistency: 10 }], "consistency", "desc");
+        expect(sorted.map((r) => r.github)).toEqual(["b", "c", "a"]);
     });
 });

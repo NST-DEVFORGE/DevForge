@@ -29,6 +29,7 @@ export const COLLECTIONS = {
     collabRequests: "devforge_collab_requests",
     prJourney: "devforge_pr_journey",
     firstYearTracker: "devforge_first_year_tracker",
+    trackerRecords: "devforge_tracker_records",
 } as const;
 
 export type ClubCollection = (typeof COLLECTIONS)[keyof typeof COLLECTIONS];

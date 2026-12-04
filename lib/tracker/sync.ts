@@ -50,7 +50,10 @@ async function syncOne(student: TrackerStudent, now: Date): Promise<"updated" | 
         return "updated";
     } catch (error) {
         const limited = error instanceof GithubError && (error.status === 403 || error.status === 429);
-        const message = error instanceof Error ? error.message : "Unknown error";
+        const notFound = error instanceof GithubError && (error.status === 422 || error.status === 404);
+        const message = notFound
+            ? "GitHub can't find or search this username. Check the handle is spelled right and the account still exists"
+            : error instanceof Error ? error.message : "Unknown error";
         // Keep the old numbers; just record why they are stale.
         await saveStudent(applyFailure(student, message));
         return limited ? "rate-limited" : "failed";
