@@ -10,7 +10,7 @@
     "crons": [
         {
             "path": "/api/cron/tracker-sync",
-            "schedule": "*/30 * * * *"
+            "schedule": "30 0 * * *"
         }
     ]
 }
