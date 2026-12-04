@@ -13,6 +13,7 @@ import {
     Trophy,
     ShieldCheck,
     ClipboardCheck,
+    Activity,
     Menu,
     X,
 } from "lucide-react";
@@ -32,13 +33,13 @@ interface NavLink {
 
 const LINKS: NavLink[] = [
     { name: "Overview", href: "/dashboard", icon: <LayoutGrid size={18} /> },
+    { name: "Student tracker", href: "/admin/tracker", icon: <Activity size={18} />, tracker: true },
     { name: "Projects", href: "/dashboard/projects", icon: <FolderGit2 size={18} /> },
     { name: "Explore", href: "/dashboard/explore", icon: <Compass size={18} /> },
     { name: "Sessions", href: "/dashboard/events", icon: <CalendarCheck size={18} /> },
     { name: "Members", href: "/dashboard/members", icon: <Users size={18} /> },
     { name: "Leaderboard", href: "/dashboard/leaderboard", icon: <Trophy size={18} /> },
     { name: "Sign-offs", href: "/dashboard/journey", icon: <ClipboardCheck size={18} />, reviewer: true },
-    { name: "Tracker", href: "/admin/tracker", icon: <ClipboardCheck size={18} />, tracker: true },
     { name: "Admin", href: "/admin", icon: <ShieldCheck size={18} />, elevated: true },
 ];
 

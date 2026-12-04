@@ -18,7 +18,8 @@
         "set:photo": "tsx scripts/set-photo.ts",
         "import:cohort": "node scripts/import-cohort-csv.mjs",
         "snapshot:oss": "tsx scripts/oss-snapshot.ts",
-        "import:tracker": "tsx scripts/import-tracker-sheet.ts"
+        "import:tracker": "tsx scripts/import-tracker-sheet.ts",
+        "sync:tracker": "tsx scripts/sync-tracker-all.ts"
     },
     "dependencies": {
         "bcrypt": "^6.0.0",
