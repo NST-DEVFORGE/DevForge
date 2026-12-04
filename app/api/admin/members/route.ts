@@ -11,6 +11,7 @@ export interface AdminMemberRow {
     role: string;
     status: string;
     note?: string;
+    unverified?: boolean;
     requestedAt?: string;
     joinedAt?: string;
     /** True once they've replaced the password we emailed them. */
@@ -22,7 +23,7 @@ export async function GET() {
     try {
         await requireCapability("members:manage");
 
-        const snap = await club<MemberRecord & { note?: string; requestedAt?: string; joinedAt?: string; passwordChangedAt?: string }>(
+        const snap = await club<MemberRecord & { note?: string; unverified?: boolean; requestedAt?: string; joinedAt?: string; passwordChangedAt?: string }>(
             COLLECTIONS.members,
         ).get();
 
@@ -35,6 +36,7 @@ export async function GET() {
                 role: m.role,
                 status: m.status,
                 note: m.note,
+                unverified: m.unverified,
                 requestedAt: m.requestedAt,
                 joinedAt: m.joinedAt,
                 hasSignedIn: Boolean(m.passwordChangedAt),

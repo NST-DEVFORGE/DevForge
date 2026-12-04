@@ -1,20 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { z } from "zod";
 import { club, external, COLLECTIONS } from "@/lib/firebase/collections";
 import { checkRateLimit, clientIp, RATE_LIMITS } from "@/lib/rate-limit";
+import { joinSchema, pendingMember } from "@/lib/join";
 
 export const runtime = "nodejs";
 
-const schema = z.object({
-    usn: z.string().trim().min(4, "Enter your USN").max(32),
-    note: z.string().trim().max(500).optional(),
-});
-
 /**
- * Public join request. Identity comes from the student portal, not the form -
- * an applicant supplies only their USN, and name/email are read from the
- * `students` record. That keeps anyone from registering under someone else's
- * details, and means there is nothing to verify by hand at approval time.
+ * Public join request. Identity comes from the student portal whenever it lists
+ * the USN; the typed name and email are only used for students it doesn't list.
  *
  * The response is identical whether or not the USN exists, so this can't be
  * used to enumerate the student roster.
@@ -22,7 +15,7 @@ const schema = z.object({
 const SUBMITTED = "Request received. An admin will review it shortly.";
 
 export async function POST(request: NextRequest) {
-    const limit = await checkRateLimit("join", clientIp(request), RATE_LIMITS.login);
+    const limit = await checkRateLimit("join", clientIp(request), RATE_LIMITS.join);
     if (!limit.ok) {
         return NextResponse.json(
             { ok: false, message: "Too many requests. Try again shortly." },
@@ -30,7 +23,7 @@ export async function POST(request: NextRequest) {
         );
     }
 
-    const parsed = schema.safeParse(await request.json().catch(() => null));
+    const parsed = joinSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) {
         return NextResponse.json(
             { ok: false, message: parsed.error.issues[0]?.message ?? "Invalid request" },
@@ -38,26 +31,15 @@ export async function POST(request: NextRequest) {
         );
     }
 
-    const { usn, note } = parsed.data;
+    const { usn } = parsed.data;
     const student = await external("students").doc(usn).get();
-    const existing = await club(COLLECTIONS.members).doc(usn).get();
+    const ref = club(COLLECTIONS.members).doc(usn);
 
-    // Unknown USN, or already a member/pending: same answer either way.
-    if (!student.exists || existing.exists) {
-        return NextResponse.json({ ok: true, message: SUBMITTED });
+    // Already a member or pending: same answer, and nothing is overwritten.
+    if (!(await ref.get()).exists) {
+        const data = student.exists ? (student.data() as Record<string, string>) : null;
+        await ref.set(pendingMember(parsed.data, data, new Date().toISOString()));
     }
-
-    const data = student.data() as Record<string, string>;
-    await club(COLLECTIONS.members).doc(usn).set({
-        usn,
-        name: data.name ?? usn,
-        email: data.email || data.institutional_email || "",
-        role: "member",
-        status: "pending",
-        passwordHash: "",
-        note: note ?? "",
-        requestedAt: new Date().toISOString(),
-    });
 
     return NextResponse.json({ ok: true, message: SUBMITTED });
 }

@@ -75,6 +75,12 @@ export function MemberRow({
                         )}
                     </div>
                     <p className="text-xs text-neutral-500 font-mono mt-0.5">{member.usn}</p>
+                    {member.status === "pending" && (
+                        <p className="text-xs text-neutral-400 mt-1">
+                            {member.email}
+                            {member.unverified && <span className="text-yellow-400"> · not in the student portal, verify before approving</span>}
+                        </p>
+                    )}
                     {member.note && (
                         <p className="text-sm text-neutral-400 mt-2 italic">&ldquo;{member.note}&rdquo;</p>
                     )}

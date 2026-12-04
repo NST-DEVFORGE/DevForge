@@ -12,6 +12,7 @@ export const metadata = { title: "Admin" };
 
 type StoredMember = MemberRecord & {
     note?: string;
+    unverified?: boolean;
     requestedAt?: string;
     joinedAt?: string;
     passwordChangedAt?: string;
@@ -47,6 +48,7 @@ export default async function AdminPage() {
                 role: m.role,
                 status: m.status,
                 note: m.note,
+                unverified: m.unverified,
                 requestedAt: m.requestedAt,
                 joinedAt: m.joinedAt,
                 hasSignedIn: Boolean(m.passwordChangedAt),
@@ -132,8 +134,8 @@ export default async function AdminPage() {
                             ))}
                         </div>
                         <p className="text-xs text-neutral-600 mt-3">
-                            Approving generates a password and emails it. Their name and email come from
-                            the student portal, so there is nothing to check by hand.
+                            Approving generates a password and emails it. Check the name, USN and email of
+                            anyone marked as not in the student portal first.
                         </p>
                     </section>
 

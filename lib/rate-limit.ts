@@ -15,6 +15,8 @@ export interface RateLimit {
 export const RATE_LIMITS = {
     /** Login is the brute-force target; keep it tight. */
     login: { limit: 5, windowMs: 15 * 60_000 },
+    /** Per network, and a whole campus can share one. Every request still needs admin approval. */
+    join: { limit: 30, windowMs: 15 * 60_000 },
     passwordChange: { limit: 10, windowMs: 15 * 60_000 },
     write: { limit: 60, windowMs: 60_000 },
     /**

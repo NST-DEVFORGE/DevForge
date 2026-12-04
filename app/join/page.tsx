@@ -20,7 +20,7 @@ export default function JoinPage() {
             const response = await fetch("/api/join", {
                 method: "POST",
                 headers: { "content-type": "application/json" },
-                body: JSON.stringify({ usn: form.get("usn"), note: form.get("note") }),
+                body: JSON.stringify(Object.fromEntries(form)),
             });
             const body = await response.json();
             if (!response.ok) {
@@ -60,7 +60,7 @@ export default function JoinPage() {
                     <p className="text-neutral-400">
                         {submitted
                             ? "An admin will review it. You'll get an email with your sign-in details once you're approved."
-                            : "For Newton School students. We'll pull your details from the student portal, just your USN is enough."}
+                            : "For Newton School students. If the student portal lists your USN, we use the name and email it holds."}
                     </p>
                 </motion.div>
 
@@ -80,6 +80,8 @@ export default function JoinPage() {
                             placeholder="2102508XXX"
                             hint="Your university seat number."
                         />
+                        <AuthField label="Full name" name="name" required autoComplete="name" placeholder="Your name" />
+                        <AuthField label="Email" name="email" type="email" required autoComplete="email" placeholder="you@example.com" hint="Your sign-in details are sent here if the portal doesn't list you." />
                         <div>
                             <label htmlFor="note" className="block text-xs uppercase tracking-wider text-neutral-400 mb-2">
                                 Anything to add?
