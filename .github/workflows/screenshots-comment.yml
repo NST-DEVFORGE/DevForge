@@ -65,6 +65,8 @@ jobs:
             git rm -rq --cached . 2>/dev/null || true
             printf '# Screenshot bot\n\nImages posted by the Screenshots workflow. Not part of the site.\n' > README.md
           fi
+          # This branch holds only images; without this Vercel tries to build it and fails.
+          printf '{"git":{"deploymentEnabled":false}}\n' > vercel.json
           mkdir -p "$dir"
           cp ../shots/*.jpg "$dir"/ 2>/dev/null || true
           git add -A

@@ -63,25 +63,26 @@ const externalUrl = z
     .optional()
     .or(z.literal("").transform(() => undefined));
 
-export const projectInputSchema = z.object({
+const projectFields = z.object({
     title: z.string().trim().min(3, "Give it a title").max(80),
     tagline: z.string().trim().min(10, "One line on what it does").max(160),
-    description: z.string().trim().max(4000).default(""),
-    tech: z
-        .array(z.string().trim().min(1).max(30))
-        .max(12, "Twelve technologies is plenty")
-        .default([]),
+    description: z.string().trim().max(4000),
+    tech: z.array(z.string().trim().min(1).max(30)).max(12, "Twelve technologies is plenty"),
     repoUrl: externalUrl,
     demoUrl: externalUrl,
-    status: z.enum(["draft", "published"]).default("draft"),
-    collaboratorLimit: z
-        .number()
-        .int()
-        .min(0)
-        .max(50)
-        .nullable()
-        .default(null),
+    status: z.enum(["draft", "published"]),
+    collaboratorLimit: z.number().int().min(0).max(50).nullable(),
 });
+
+export const projectInputSchema = projectFields.extend({
+    description: projectFields.shape.description.default(""),
+    tech: projectFields.shape.tech.default([]),
+    status: projectFields.shape.status.default("draft"),
+    collaboratorLimit: projectFields.shape.collaboratorLimit.default(null),
+});
+
+/** For PATCH: no defaults, so a field that wasn't sent stays as it is. */
+export const projectPatchSchema = projectFields.partial();
 
 export type ProjectInput = z.infer<typeof projectInputSchema>;
 

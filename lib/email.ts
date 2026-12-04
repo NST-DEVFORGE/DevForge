@@ -1,4 +1,4 @@
-import nodemailer from "nodemailer";
+import nodemailer, { type Transporter } from "nodemailer";
 
 /**
  * Email clients don't support CSS variables, so templates can't use the site's
@@ -15,7 +15,7 @@ const BRAND = {
     muted: "#94a3b8",
 };
 
-let transporter: nodemailer.Transporter | null = null;
+let transporter: Transporter | null = null;
 
 function getTransporter() {
     if (transporter) return transporter;

@@ -54,6 +54,8 @@ export async function POST(request: NextRequest) {
             passwordHash: await hashPassword(newPassword),
             mustChangePassword: false,
             passwordChangedAt: new Date().toISOString(),
+            // Signs out every other device; the cookie reissued below is newer.
+            sessionsValidAfter: new Date().toISOString(),
         });
 
         // Reissue so the session reflects the change and the old cookie's

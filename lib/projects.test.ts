@@ -1,3 +1,4 @@
+import { projectPatchSchema } from "./projects";
 import { describe, expect, it } from "vitest";
 import { slugify } from "./projects";
 
@@ -24,5 +25,11 @@ describe("slugify", () => {
         expect(slugify("")).toBe("project");
         expect(slugify("   ")).toBe("project");
         expect(slugify("!!!@@@###")).toBe("project");
+    });
+});
+
+describe("projectPatchSchema", () => {
+    it("does not fill in fields that were not sent", () => {
+        expect(projectPatchSchema.parse({ title: "New title" })).toEqual({ title: "New title" });
     });
 });

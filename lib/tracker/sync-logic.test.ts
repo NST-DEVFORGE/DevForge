@@ -53,6 +53,16 @@ describe("applyFetched", () => {
         expect(out.prs[0]).toMatchObject({ waitingDays: null, blocker: null });
     });
 
+    it("clears the student's blocker when no open PR is left", () => {
+        const out = applyFetched(student({ waitingDays: 52, blocker: "no response" }), [pr({ state: "merged" })], NOW);
+        expect(out).toMatchObject({ waitingDays: null, blocker: null });
+    });
+
+    it("keeps the blocker while the blocked PR is still open", () => {
+        const out = applyFetched(student({ waitingDays: 52, blocker: "no response" }), [pr()], NOW);
+        expect(out).toMatchObject({ waitingDays: 52, blocker: "no response" });
+    });
+
     it("ignores PRs into the student's own repo and duplicates", () => {
         const out = applyFetched(student(), [pr(), pr(), pr({ repo: "asha-r/site", url: "https://github.com/asha-r/site/pull/1" })], NOW);
         expect(out.prs).toHaveLength(1);

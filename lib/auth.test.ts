@@ -53,3 +53,18 @@ describe("generatePassword", () => {
     expect(passwords.size).toBe(100);
   });
 });
+describe("isSessionLive", () => {
+    const claims = { usn: "u", name: "n", role: "member" as const, iat: 1000 };
+    const at = (s: number) => new Date(s * 1000).toISOString();
+
+    it("rejects removed or unapproved members", () => {
+        expect(auth.isSessionLive(claims, null)).toBe(false);
+        expect(auth.isSessionLive(claims, { status: "rejected" })).toBe(false);
+    });
+
+    it("rejects tokens older than the last password reset only", () => {
+        expect(auth.isSessionLive(claims, { status: "approved" })).toBe(true);
+        expect(auth.isSessionLive(claims, { status: "approved", sessionsValidAfter: at(1001) })).toBe(false);
+        expect(auth.isSessionLive(claims, { status: "approved", sessionsValidAfter: at(1000) })).toBe(true);
+    });
+});

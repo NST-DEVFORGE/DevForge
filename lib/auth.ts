@@ -12,6 +12,8 @@ export interface SessionClaims {
     usn: string;
     name: string;
     role: MemberRole;
+    /** Issued-at in seconds, added by jsonwebtoken. */
+    iat?: number;
 }
 
 export type MemberRole = "member" | "mentor" | "admin";
@@ -65,6 +67,16 @@ export function generatePassword(length = 14): string {
         [chars[i], chars[j]] = [chars[j], chars[i]];
     }
     return chars.join("");
+}
+
+/** A valid token is not enough: the account must still be active, and the token newer than its last password reset. */
+export function isSessionLive(
+    claims: SessionClaims,
+    member: { status: string; sessionsValidAfter?: string } | null,
+): boolean {
+    if (!member || member.status !== "approved") return false;
+    if (!member.sessionsValidAfter) return true;
+    return (claims.iat ?? 0) >= Math.floor(Date.parse(member.sessionsValidAfter) / 1000);
 }
 
 export function signSession(claims: SessionClaims): string {

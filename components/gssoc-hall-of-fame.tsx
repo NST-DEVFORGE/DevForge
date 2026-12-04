@@ -4,26 +4,11 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Search, Filter, Trophy, Star, ExternalLink, Globe, Loader2, GitMerge, GitPullRequest, RefreshCw } from "lucide-react";
 import gssocSnapshot from "@/data/gssoc-snapshot.json";
+import { GSSOC_MEMBERS as MEMBERS } from "@/data/gssoc-members";
 import { useSearchParams } from "next/navigation";
 import { CohortUnavailable, YearSwitcher } from "@/components/ui/year-switcher";
 import { cohortFromParam } from "@/lib/cohorts";
 
-const MEMBERS = [
-    { name: "Nishtha Agarwal",   id: "fee316f8-c062-41ac-a554-14b82a81fff0", github: "nishtha-agarwal-211" },
-    { name: "Unnati Jaiswal",    id: "5459dca0-e005-4eb4-a490-043675e73368", github: "unnati-jaiswal24" },
-    { name: "Dhruv Mehta",       id: "",                                       github: "dhhhhruv" },
-    { name: "Mahaveer Jain",     id: "d3079ef9-79e4-4887-82eb-e19c6af2fc67", github: "Mahaveerjain-18" },
-    { name: "Lay Shah",          id: "06b49d9c-675c-4561-a811-47377baadf15", github: "Layyzyyy" },
-    { name: "Sahitya Singh",     id: "05ba7e81-1388-4c3b-9711-6815a70fa5be", github: "sahitya0xsingh" },
-    { name: "Rachana Adhikary",  id: "b7e82800-0328-4d3b-a0b4-ad0304422f35", github: "adhikaryrachana00428-hash" },
-    { name: "Shreya Agrawal",    id: "43062cc4-7298-4ece-911e-3763d51f7ec3", github: "Shreyaagrawal29" },
-    { name: "Ravi Sharma",       id: "",                                       github: "ravisharma-09" },
-    { name: "Navya Krushi",      id: "dfb5b428-3bb1-436b-b85d-279ec7c5ba7d", github: "2102508725-hash" },
-    { name: "Vikas Sharma",      id: "f6b54245-97ff-40b1-9111-ceca0afaf551", github: "sharmavikas18" },
-    { name: "Anushka Gupta",     id: "aece9a98-45a0-405f-a57d-8bbfd882890a", github: "anushkag6393" },
-    { name: "Abhinav",           id: "",                                       github: "Abhi-lab645" },
-    { name: "Shivansh Goel",     id: "88544453-fc84-4c5f-a6b6-98890980e7ae", github: "SHIVANSH-ux-ys" },
-];
 
 // Build a lookup map from snapshot JSON
 const snapshotMap = Object.fromEntries(

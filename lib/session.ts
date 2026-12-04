@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { AUTH_COOKIE, verifySession, type MemberRole, type SessionClaims } from "./auth";
+import { AUTH_COOKIE, isSessionLive, verifySession, type MemberRole, type SessionClaims } from "./auth";
 import { club, COLLECTIONS } from "./firebase/collections";
 import { can, canAccessAdminArea, type Capability } from "./permissions";
 
@@ -27,6 +27,8 @@ export interface MemberRecord {
     /** Executive Council title, e.g. "President". Unset for regular members. */
     councilPosition?: string;
     joinedAt?: string;
+    /** Tokens issued before this are dead (set on password change or reissue). */
+    sessionsValidAfter?: string;
 }
 
 export class AuthError extends Error {
@@ -39,10 +41,12 @@ export class AuthError extends Error {
     }
 }
 
-/** Session claims from the httpOnly cookie, or null. Never throws. */
+/** Session claims from the httpOnly cookie, or null if missing, invalid, or revoked. Throws only if Firestore does. */
 export async function getSession(): Promise<SessionClaims | null> {
     const store = await cookies();
-    return verifySession(store.get(AUTH_COOKIE)?.value);
+    const claims = verifySession(store.get(AUTH_COOKIE)?.value);
+    if (!claims) return null;
+    return isSessionLive(claims, await getMember(claims.usn)) ? claims : null;
 }
 
 export async function requireUser(): Promise<SessionClaims> {

@@ -73,7 +73,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
             } catch {
                 return NextResponse.json({ ok: false, message: "The email failed to send, so nothing was changed." }, { status: 502 });
             }
-            await ref.update({ passwordHash: await hashPassword(password), mustChangePassword: true });
+            await ref.update({ passwordHash: await hashPassword(password), mustChangePassword: true, sessionsValidAfter: new Date().toISOString() });
             return NextResponse.json({ ok: true, message: `New credentials emailed to ${target.name}.` });
         }
 

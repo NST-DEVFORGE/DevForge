@@ -104,8 +104,14 @@ export function applyFetched(student: TrackerStudent, fetched: FetchedPR[], now:
     const lastStudentActivity =
         newest && student.lastStudentActivity ? (newest > student.lastStudentActivity ? newest : student.lastStudentActivity) : (newest ?? student.lastStudentActivity);
 
+    // The student-level blocker describes an open PR: drop it once there is none left to describe.
+    const flagged = (p: TrackerPR) => p.state === "open" && (p.waitingDays !== null || p.blocker !== null);
+    const blockerGone = open.length === 0 || (student.prs.some(flagged) && !prs.some(flagged));
+
     return {
         ...student,
+        waitingDays: blockerGone ? null : student.waitingDays,
+        blocker: blockerGone ? null : student.blocker,
         totals: {
             ...student.totals,
             total: prs.length,

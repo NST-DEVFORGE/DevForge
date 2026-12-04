@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { GSSOC_MEMBERS } from '@/data/gssoc-members';
 
 export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const username = searchParams.get('username');
 
-    if (!username) {
-        return NextResponse.json({ error: 'Missing username' }, { status: 400 });
+    // Public and spends the shared GitHub budget, so only the people the page lists.
+    if (!username || !GSSOC_MEMBERS.some((m) => m.github === username)) {
+        return NextResponse.json({ error: 'Unknown username' }, { status: 400 });
     }
 
     const headers: Record<string, string> = {

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { club, COLLECTIONS } from "@/lib/firebase/collections";
 import { authErrorResponse, getMember, getSession, requireActiveMember } from "@/lib/session";
-import { canEditProject, projectInputSchema, type Project } from "@/lib/projects";
+import { canEditProject, projectPatchSchema, type Project } from "@/lib/projects";
 import { notifyAllMembers } from "@/lib/push";
 
 export const runtime = "nodejs";
@@ -42,7 +42,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
             return NextResponse.json({ ok: false, message: "This isn't your project" }, { status: 403 });
         }
 
-        const parsed = projectInputSchema.partial().safeParse(await request.json().catch(() => null));
+        const parsed = projectPatchSchema.safeParse(await request.json().catch(() => null));
         if (!parsed.success) {
             return NextResponse.json(
                 { ok: false, message: parsed.error.issues[0]?.message ?? "Invalid update" },
