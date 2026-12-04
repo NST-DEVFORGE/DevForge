@@ -19,9 +19,8 @@ export function proxy(request: NextRequest) {
         return NextResponse.redirect(login);
     }
 
-    if (pathname.startsWith("/admin") && session.role !== "admin" && session.role !== "mentor") {
-        return NextResponse.redirect(new URL("/dashboard", request.url));
-    }
+    // No role check for /admin: council powers (e.g. Membership Lead) aren't in the
+    // token, so each admin page checks the live member record itself.
 
     return NextResponse.next();
 }

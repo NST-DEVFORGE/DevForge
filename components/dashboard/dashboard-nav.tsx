@@ -48,7 +48,7 @@ const LINKS: NavLink[] = [
  * signed in. `elevated` comes from the server layout (which already reads the
  * member) rather than a client fetch, one fewer round-trip per navigation.
  *
- * Desktop shows a pill row; below `lg` it collapses to a hamburger, since seven
+ * Desktop shows a pill row; below `xl` it collapses to a hamburger, since seven
  * links scrolling sideways on a phone read as clutter.
  */
 export function DashboardNav({ elevated = false, reviewer = false, tracker = false }: { elevated?: boolean; reviewer?: boolean; tracker?: boolean }) {
@@ -62,7 +62,7 @@ export function DashboardNav({ elevated = false, reviewer = false, tracker = fal
 
     return (
         <header className="fixed top-0 left-0 right-0 z-50 py-3 sm:py-4">
-            <div className="max-w-6xl mx-auto px-4">
+            <div className="max-w-7xl mx-auto px-4">
                 <div className="glass !rounded-2xl border border-white/10 px-3 py-2 flex items-center gap-2">
                     <Link href="/dashboard" className="flex items-center gap-2 group shrink-0 pl-1 pr-2">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -77,7 +77,7 @@ export function DashboardNav({ elevated = false, reviewer = false, tracker = fal
                     </Link>
 
                     {/* Desktop pill row */}
-                    <nav aria-label="Member app" className="hidden lg:flex items-center gap-1 flex-1 min-w-0">
+                    <nav aria-label="Member app" className="hidden xl:flex items-center gap-1 flex-1 min-w-0">
                         {links.map((link) => {
                             const active = isActive(link.href);
                             return (
@@ -85,27 +85,26 @@ export function DashboardNav({ elevated = false, reviewer = false, tracker = fal
                                     key={link.href}
                                     href={link.href}
                                     aria-current={active ? "page" : undefined}
-                                    className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+                                    className={`inline-flex items-center px-2.5 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
                                         active
                                             ? "bg-cyan-400/15 text-cyan-300"
                                             : "text-neutral-400 hover:text-white hover:bg-white/5"
                                     }`}
                                 >
-                                    {link.icon}
                                     <span>{link.name}</span>
                                 </Link>
                             );
                         })}
                     </nav>
 
-                    <div className="flex items-center gap-2 shrink-0 ml-auto lg:ml-0">
+                    <div className="flex items-center gap-2 shrink-0 ml-auto xl:ml-0">
                         <ThemeSwitcher />
-                        <div className="hidden lg:block">
+                        <div className="hidden xl:block">
                             <SignOutButton />
                         </div>
                         <button
                             onClick={() => setOpen((v) => !v)}
-                            className="lg:hidden glass-subtle hover:border-cyan-400/40 text-neutral-200 rounded-full p-2 transition-colors"
+                            className="xl:hidden glass-subtle hover:border-cyan-400/40 text-neutral-200 rounded-full p-2 transition-colors"
                             aria-label={open ? "Close menu" : "Open menu"}
                             aria-expanded={open}
                         >
@@ -126,7 +125,7 @@ export function DashboardNav({ elevated = false, reviewer = false, tracker = fal
                                     animate={{ opacity: 1 }}
                                     exit={{ opacity: 0 }}
                                     onClick={() => setOpen(false)}
-                                    className="lg:hidden fixed inset-0 z-40 bg-black/70 cursor-default"
+                                    className="xl:hidden fixed inset-0 z-40 bg-black/70 cursor-default"
                                 />
                                 {/* Fixed + high z so it clears the page's stacking contexts.
                                     Only the slide is animated, never opacity, a throttled
@@ -138,11 +137,11 @@ export function DashboardNav({ elevated = false, reviewer = false, tracker = fal
                                     animate={{ y: 0 }}
                                     exit={{ y: -8 }}
                                     transition={{ duration: 0.18 }}
-                                    className="lg:hidden fixed left-4 right-4 top-[68px] z-50"
+                                    className="xl:hidden fixed left-4 right-4 top-[68px] z-50"
                                 >
                                     <div
                                         style={{ background: "var(--bg-secondary)" }}
-                                        className="max-w-6xl mx-auto rounded-2xl border border-white/10 shadow-2xl p-2"
+                                        className="max-w-7xl mx-auto rounded-2xl border border-white/10 shadow-2xl p-2"
                                     >
                                         {links.map((link) => {
                                             const active = isActive(link.href);

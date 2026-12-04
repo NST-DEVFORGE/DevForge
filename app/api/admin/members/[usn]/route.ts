@@ -11,7 +11,7 @@ export const runtime = "nodejs";
 type Params = { params: Promise<{ usn: string }> };
 
 const schema = z.object({
-    action: z.enum(["approve", "reject", "set-role"]),
+    action: z.enum(["approve", "reject", "set-role", "reissue"]),
     role: z.enum(["member", "mentor", "admin"]).optional(),
 });
 
@@ -60,6 +60,21 @@ export async function PATCH(request: NextRequest, { params }: Params) {
         if (action === "reject") {
             await ref.update({ status: "rejected", passwordHash: "" });
             return NextResponse.json({ ok: true, message: `${target.name}'s request was declined.` });
+        }
+
+        if (action === "reissue") {
+            if (target.status !== "approved" || !target.email) {
+                return NextResponse.json({ ok: false, message: "Only approved members with an email can be reissued." }, { status: 409 });
+            }
+            const password = generatePassword();
+            // Send first: if the email fails, their current password keeps working.
+            try {
+                await sendCredentialsEmail({ to: target.email, name: target.name, username: target.usn, password });
+            } catch {
+                return NextResponse.json({ ok: false, message: "The email failed to send, so nothing was changed." }, { status: 502 });
+            }
+            await ref.update({ passwordHash: await hashPassword(password), mustChangePassword: true });
+            return NextResponse.json({ ok: true, message: `New credentials emailed to ${target.name}.` });
         }
 
         // approve

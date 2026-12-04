@@ -26,7 +26,8 @@ export function MemberRow({
     const [message, setMessage] = useState<string | null>(null);
     const [failed, setFailed] = useState(false);
 
-    async function act(action: "approve" | "reject" | "set-role", role?: string) {
+    async function act(action: "approve" | "reject" | "set-role" | "reissue", role?: string) {
+        if (action === "reissue" && !confirm(`Email ${member.name} a new password? Their current one will stop working.`)) return;
         if (action === "reject" && !confirm(`Decline ${member.name}'s request?`)) return;
 
         setPending(true);
@@ -109,6 +110,16 @@ export function MemberRow({
                                 Decline
                             </button>
                         </>
+                    )}
+
+                    {member.status === "approved" && !isSelf && (
+                        <button
+                            onClick={() => act("reissue")}
+                            disabled={pending}
+                            className="glass-subtle hover:border-cyan-400/40 disabled:opacity-50 text-neutral-400 hover:text-cyan-300 text-xs rounded-full px-3.5 py-2 transition-colors"
+                        >
+                            Reissue password
+                        </button>
                     )}
 
                     {member.status === "approved" && !isSelf && canManageRoles && (

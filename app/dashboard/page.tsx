@@ -12,6 +12,7 @@ import {
     Star,
 } from "lucide-react";
 import { getMember, getSession } from "@/lib/session";
+import { canAccessAdminArea } from "@/lib/permissions";
 import { Avatar } from "@/components/ui/avatar";
 import { PushToggle } from "@/components/pwa/push-toggle";
 import { InstallButton } from "@/components/pwa/install-button";
@@ -28,7 +29,7 @@ export default async function DashboardPage() {
     if (!member) redirect("/login");
 
     const firstName = member.name.split(" ")[0];
-    const elevated = member.role === "admin" || member.role === "mentor";
+    const elevated = canAccessAdminArea(member);
     const title = member.councilPosition ?? ROLE_LABEL[member.role] ?? "Member";
     const joinedYear = member.joinedAt ? new Date(member.joinedAt).getFullYear() : null;
 

@@ -121,11 +121,11 @@ export default async function AdminPage() {
                 {canManageMembers && (
                 <>
 
-                {pending.length > 0 && (
                     <section className="mb-10">
                         <h2 className="text-xs uppercase tracking-wider text-neutral-600 mb-3">
                             Waiting for review
                         </h2>
+                        {pending.length === 0 && <p className="text-sm text-neutral-400">No requests waiting.</p>}
                         <div className="space-y-2">
                             {pending.map((member) => (
                                 <MemberRow key={member.usn} member={member} isSelf={member.usn === me.usn} canManageRoles={canManageRoles} />
@@ -136,7 +136,6 @@ export default async function AdminPage() {
                             the student portal, so there is nothing to check by hand.
                         </p>
                     </section>
-                )}
 
                 <section>
                     <h2 className="text-xs uppercase tracking-wider text-neutral-600 mb-3">
@@ -144,7 +143,7 @@ export default async function AdminPage() {
                     </h2>
                     <div className="space-y-2">
                         {approved.map((member) => (
-                            <MemberRow key={member.usn} member={member} isSelf={member.usn === me.usn} />
+                            <MemberRow key={member.usn} member={member} isSelf={member.usn === me.usn} canManageRoles={canManageRoles} />
                         ))}
                     </div>
                 </section>
