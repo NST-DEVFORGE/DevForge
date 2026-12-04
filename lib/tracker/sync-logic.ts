@@ -1,4 +1,4 @@
-import type { PRState, TrackerPR, TrackerStudent } from "./types";
+import { STATUS_LABELS, type PRState, type StatusKey, type TrackerPR, type TrackerStudent } from "./types";
 
 /**
  * The pure half of the GitHub sync: given what GitHub said, produce the record
@@ -108,8 +108,14 @@ export function applyFetched(student: TrackerStudent, fetched: FetchedPR[], now:
     const flagged = (p: TrackerPR) => p.state === "open" && (p.waitingDays !== null || p.blocker !== null);
     const blockerGone = open.length === 0 || (student.prs.some(flagged) && !prs.some(flagged));
 
+    // Statuses are the mentors' call, except where GitHub flatly contradicts them.
+    const contradicted = (student.status === "merged" && merged.length === 0) || (student.status === "no-pr-data" && prs.length > 0);
+    const status: StatusKey = !contradicted ? student.status : merged.length ? "merged" : open.length ? "waiting-on-maintainer" : closed.length ? "closed-without-merge" : "no-pr-data";
+
     return {
         ...student,
+        status,
+        statusLabel: contradicted ? STATUS_LABELS[status] : student.statusLabel,
         waitingDays: blockerGone ? null : student.waitingDays,
         blocker: blockerGone ? null : student.blocker,
         totals: {

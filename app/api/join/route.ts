@@ -1,7 +1,8 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { club, external, COLLECTIONS } from "@/lib/firebase/collections";
 import { checkRateLimit, clientIp, RATE_LIMITS } from "@/lib/rate-limit";
 import { joinSchema, pendingMember } from "@/lib/join";
+import { notifyApprovers } from "@/lib/push";
 
 export const runtime = "nodejs";
 
@@ -38,7 +39,10 @@ export async function POST(request: NextRequest) {
     // Already a member or pending: same answer, and nothing is overwritten.
     if (!(await ref.get()).exists) {
         const data = student.exists ? (student.data() as Record<string, string>) : null;
-        await ref.set(pendingMember(parsed.data, data, new Date().toISOString()));
+        const pending = pendingMember(parsed.data, data, new Date().toISOString());
+        await ref.set(pending);
+        // After the response, so timing doesn't tell a new request from a repeat.
+        after(() => notifyApprovers({ title: "New join request", body: `${pending.name} is waiting for review.`, url: "/admin", tag: "join-request" }));
     }
 
     return NextResponse.json({ ok: true, message: SUBMITTED });

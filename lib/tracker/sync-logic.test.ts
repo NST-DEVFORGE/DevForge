@@ -63,6 +63,11 @@ describe("applyFetched", () => {
         expect(out).toMatchObject({ waitingDays: 52, blocker: "no response" });
     });
 
+    it("replaces a status GitHub contradicts", () => {
+        expect(applyFetched(student({ status: "merged" }), [pr()], NOW).status).toBe("waiting-on-maintainer");
+        expect(applyFetched(student({ status: "no-pr-data" }), [pr({ state: "merged" })], NOW).status).toBe("merged");
+    });
+
     it("ignores PRs into the student's own repo and duplicates", () => {
         const out = applyFetched(student(), [pr(), pr(), pr({ repo: "asha-r/site", url: "https://github.com/asha-r/site/pull/1" })], NOW);
         expect(out.prs).toHaveLength(1);

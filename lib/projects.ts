@@ -107,3 +107,8 @@ export function canEditProject(
 ): boolean {
     return project.ownerUsn === actor.usn || can(actor, "projects:manageAny");
 }
+
+/** What a signed-out visitor may see: USNs double as sign-in names, so they stay inside the club. */
+export function publicProject({ ownerUsn: _owner, collaborators, ...rest }: Project) {
+    return { ...rest, collaboratorCount: collaborators.length };
+}

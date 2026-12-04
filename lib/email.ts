@@ -2,8 +2,7 @@ import nodemailer, { type Transporter } from "nodemailer";
 
 /**
  * Email clients don't support CSS variables, so templates can't use the site's
- * theme engine, they lock to the default Aurora palette, matching the
- * orientation invite in app/api/orientation-rsvp.
+ * theme engine, they lock to the default Aurora palette, matching the site.
  */
 const BRAND = {
     accent: "#06b6d4",

@@ -2,12 +2,13 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { club, COLLECTIONS } from "@/lib/firebase/collections";
 import { authErrorResponse, requireUser } from "@/lib/session";
+import { isPushServiceUrl } from "@/lib/push-endpoint";
 import { subscriptionId, type PushSubscriptionRecord } from "@/lib/push";
 
 export const runtime = "nodejs";
 
 const schema = z.object({
-    endpoint: z.string().url().max(2000),
+    endpoint: z.string().max(2000).refine(isPushServiceUrl, "Unsupported push service"),
     keys: z.object({ p256dh: z.string().max(500), auth: z.string().max(500) }),
 });
 

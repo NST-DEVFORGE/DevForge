@@ -1,6 +1,7 @@
 import webpush from "web-push";
 import { club, COLLECTIONS } from "./firebase/collections";
 import type { MemberRecord } from "./session";
+import { can } from "./permissions";
 
 export interface PushSubscriptionRecord {
     /** Hash of the endpoint, endpoints are long and contain URL-unsafe characters. */
@@ -109,6 +110,16 @@ export async function notifyAllMembers(payload: PushPayload, exceptUsn?: string)
         await sendToMembers(usns, payload);
     } catch (error) {
         console.error("notifyAllMembers failed:", (error as Error).message);
+    }
+}
+
+/** To everyone who can approve members. Never throws. */
+export async function notifyApprovers(payload: PushPayload): Promise<void> {
+    try {
+        const snap = await club<MemberRecord>(COLLECTIONS.members).where("status", "==", "approved").get();
+        await sendToMembers(snap.docs.map((d) => d.data()).filter((m) => can(m, "members:manage")).map((m) => m.usn), payload);
+    } catch (error) {
+        console.error("notifyApprovers failed:", (error as Error).message);
     }
 }
 

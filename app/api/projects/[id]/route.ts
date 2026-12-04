@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { club, COLLECTIONS } from "@/lib/firebase/collections";
 import { authErrorResponse, getMember, getSession, requireActiveMember } from "@/lib/session";
-import { canEditProject, projectPatchSchema, type Project } from "@/lib/projects";
+import { canEditProject, projectPatchSchema, publicProject, type Project } from "@/lib/projects";
 import { notifyAllMembers } from "@/lib/push";
 
 export const runtime = "nodejs";
@@ -28,7 +28,7 @@ export async function GET(_request: NextRequest, { params }: Params) {
         }
     }
 
-    return NextResponse.json({ ok: true, project });
+    return NextResponse.json({ ok: true, project: (await getSession()) ? project : publicProject(project) });
 }
 
 export async function PATCH(request: NextRequest, { params }: Params) {

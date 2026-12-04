@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { club, COLLECTIONS } from "@/lib/firebase/collections";
-import { authErrorResponse, getMember, requireUser } from "@/lib/session";
+import { authErrorResponse, getMember, getSession, requireUser } from "@/lib/session";
 import { checkRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
-import { projectInputSchema, slugify, type Project } from "@/lib/projects";
+import { projectInputSchema, publicProject, slugify, type Project } from "@/lib/projects";
 import { notifyAllMembers } from "@/lib/push";
 
 export const runtime = "nodejs";
@@ -26,7 +26,8 @@ export async function GET(request: NextRequest) {
 
     if (!mine) {
         const snap = await collection.where("status", "==", "published").get();
-        return NextResponse.json({ ok: true, projects: snap.docs.map((d) => d.data()).sort(newestFirst) });
+        const projects = snap.docs.map((d) => d.data()).sort(newestFirst);
+        return NextResponse.json({ ok: true, projects: (await getSession()) ? projects : projects.map(publicProject) });
     }
 
     try {
