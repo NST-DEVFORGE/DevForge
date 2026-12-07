@@ -67,7 +67,7 @@ const menus: { label: string; sections: NavGroupSection[] }[] = [
                 items: [
                     { name: "Hackathons", href: "/hackathons" },
                     { name: "Conferences", href: "/conferences" },
-                    { name: "Calendar", href: "/events" },
+                    { name: "Calendar", href: "/calendar" },
                 ],
             },
         ],
