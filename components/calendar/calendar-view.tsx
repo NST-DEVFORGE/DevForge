@@ -23,6 +23,7 @@ const TONE: Record<EventCategory, string> = {
     lfx: "bg-indigo-500/20 text-indigo-200 border-indigo-400/30",
     sob: "bg-orange-500/20 text-orange-200 border-orange-400/30",
     hacktoberfest: "bg-fuchsia-500/20 text-fuchsia-200 border-fuchsia-400/30",
+    roadmap: "bg-slate-500/20 text-slate-200 border-slate-400/30",
 };
 
 type Filter = "all" | "club" | "program" | EventCategory;
