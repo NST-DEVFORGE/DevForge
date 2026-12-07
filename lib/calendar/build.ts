@@ -1,4 +1,5 @@
 import { scheduledEvents, type ScheduledEvent } from "@/lib/events-schedule";
+import { buildPlanEvents } from "./plan";
 import { PROGRAM_EVENTS } from "./programs";
 import type { CalendarEvent, EventCategory } from "./types";
 
@@ -58,7 +59,7 @@ export function clubEvent(e: ScheduledEvent): CalendarEvent {
 
 /** Everything on the calendar, earliest first. Ties keep club events ahead of programs. */
 export function buildCalendarEvents(): CalendarEvent[] {
-    const all = [...scheduledEvents.map(clubEvent), ...PROGRAM_EVENTS];
+    const all = [...scheduledEvents.map(clubEvent), ...buildPlanEvents(), ...PROGRAM_EVENTS];
     return all.sort((a, b) => a.start.localeCompare(b.start) || (a.group === b.group ? 0 : a.group === "club" ? -1 : 1));
 }
 
