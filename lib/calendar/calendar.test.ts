@@ -1,4 +1,3 @@
-import { buildPlanEvents } from "./plan";
 import { describe, expect, it } from "vitest";
 import { addDays, buildCalendarEvents, eventsOnDay, monthGrid, parseTimeRange, todayInIndia, upcoming } from "./build";
 import { fold, toIcs } from "./ics";
@@ -41,7 +40,7 @@ describe("events", () => {
     const all = buildCalendarEvents();
 
     it("includes club sessions and program windows, sorted by date", () => {
-        expect(all.filter((e) => e.id.startsWith("club-"))).toHaveLength(50);
+        expect(all.filter((e) => e.group === "club")).toHaveLength(50);
         expect(all.filter((e) => e.group === "program")).toHaveLength(PROGRAM_EVENTS.length);
         expect([...all].sort((a, b) => a.start.localeCompare(b.start))).toEqual(all);
     });
@@ -56,7 +55,7 @@ describe("events", () => {
         const projected = PROGRAM_EVENTS.filter((e) => !e.confirmed);
         expect(projected.length).toBeGreaterThan(10);
         expect(projected.every((e) => e.start >= "2027-01-01")).toBe(true);
-        expect(all.filter((e) => e.id.startsWith("club-")).every((e) => e.confirmed)).toBe(true);
+        expect(all.filter((e) => e.group === "club").every((e) => e.confirmed)).toBe(true);
     });
 
     it("finds multi-day events on every day of their range", () => {
@@ -116,28 +115,5 @@ describe("toIcs", () => {
         expect((out.match(/BEGIN:VEVENT/g) ?? []).length).toBe(events.length);
         const uids = out.match(/^UID:.+$/gm) ?? [];
         expect(new Set(uids).size).toBe(events.length);
-    });
-});
-
-describe("charter plan", () => {
-    const plan = buildPlanEvents();
-    it("has the December meeting and all-nighter from the charter", () => {
-        expect(plan.find((e) => e.id === "plan-2026-12-02-planning")?.start).toBe("2026-12-02");
-        const night = plan.find((e) => e.id === "plan-2026-12-04-allnighter");
-        expect([night?.start, night?.end]).toEqual(["2026-12-04", "2026-12-05"]);
-    });
-    it("puts peer learning on Tuesdays and reviews on Fridays at 6:00-7:30 PM", () => {
-        const dow = (ymd: string) => new Date(`${ymd}T00:00:00Z`).getUTCDay();
-        for (const e of plan.filter((x) => x.id.endsWith("-tue"))) expect(dow(e.start)).toBe(2);
-        for (const e of plan.filter((x) => x.id.endsWith("-fri"))) expect(dow(e.start)).toBe(5);
-        expect(plan.find((e) => e.id === "plan-w1-tue")?.time).toEqual({ start: "18:00", end: "19:30" });
-    });
-    it("only treats December dates as firm", () => {
-        const sittings = plan.filter((e) => /-(tue|fri)$/.test(e.id));
-        expect(sittings.every((e) => e.confirmed === (e.start <= "2026-12-31"))).toBe(true);
-    });
-    it("covers 16 learning weeks and 6 second-semester blocks", () => {
-        expect(plan.filter((e) => e.id.endsWith("-tue"))).toHaveLength(16);
-        expect(plan.filter((e) => e.category === "roadmap")).toHaveLength(6);
     });
 });

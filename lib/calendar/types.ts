@@ -17,8 +17,7 @@ export type EventCategory =
     | "outreachy"
     | "lfx"
     | "sob"
-    | "hacktoberfest"
-    | "roadmap";
+    | "hacktoberfest";
 
 export type EventGroup = "club" | "program";
 
@@ -59,5 +58,4 @@ export const CATEGORY_LABELS: Record<EventCategory, string> = {
     lfx: "LFX Mentorship",
     sob: "Summer of Bitcoin",
     hacktoberfest: "Hacktoberfest",
-    roadmap: "Roadmap",
 };
